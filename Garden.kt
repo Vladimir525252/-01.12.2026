@@ -1,0 +1,41 @@
+package homework
+
+sealed interface HarvestResult {
+    data class Picked(val tomato: Tomato) : HarvestResult
+    data object NotRipe : HarvestResult
+}
+
+fun tryHarvest(bush: TomatoBush): HarvestResult =
+    try {
+        HarvestResult.Picked(bush.harvest())
+    } catch (e: NoTomatoException) {
+        HarvestResult.NotRipe
+    }
+
+fun showHarvest(bush: TomatoBush): Unit {
+    try {
+        when (val res = tryHarvest(bush)) {
+            is HarvestResult.Picked -> println("Собрали: ${res.tomato.label()}")
+            HarvestResult.NotRipe -> println("Собиратт пока еще рано")
+        }
+    } finally {
+        println("Осмотр завершен")
+    }
+}
+
+fun main() {
+    val bush = TomatoBush("  Черри  ")
+    val can = WateringCan()
+    repeat(2) { bush.water(can) }
+    println(bush.peek()?.label() ?: "Плода пока нет")
+    showHarvest(bush)
+    try {
+        bush.water(can)
+    } catch (e: EmptyWateringCanException) {
+        println("Лейка пуста, доливаем воду")
+        can.refill()
+        bush.water(can)
+    }
+    showHarvest(bush)
+    check(bush.peek() == null)
+}
